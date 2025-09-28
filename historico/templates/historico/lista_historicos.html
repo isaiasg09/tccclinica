@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Histórico de {{ paciente.nome }} - Sistema Clínica</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- FontAwesome 6 CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+      html {
+        background-color: #a7d7ff;
+      }
+      body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-bottom: 3px solid #007bff;
+        padding-bottom: 15px;
+        margin-bottom: 10px;
+      }
+
+      .patient-info {
+        background-color: #e3f2fd;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .patient-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .patient-details {
+        color: #666;
+        font-size: 16px;
+      }
+
+      .actions-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .btn {
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3);
+        border: none;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background-color: #0056b3;
+        text-decoration: none;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+      }
+
+      .btn-success {
+        background-color: #28a745;
+      }
+
+      .btn-success:hover {
+        background-color: #218838;
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+      }
+
+      .btn-secondary:hover {
+        background-color: #545b62;
+      }
+
+      .historicos-container {
+        /* background-color: #fff; */
+        margin-bottom: 30px;
+      }
+
+      .historico-item {
+        padding: 25px;
+        border-bottom: 1px solid #e9ecef;
+        transition: 0.3s ease;
+        margin-bottom: 30px;
+        border-radius: 12px;
+        background-color: #fff;
+      }
+
+      .historico-item:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.025);
+      }
+
+      .historico-item:last-child {
+        border-bottom: none;
+      }
+
+      .historico-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .historico-date {
+        background-color: #007bff;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+      }
+
+      .historico-tipo {
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background-color: #007bff; /* cor padrão */
+      }
+
+      /* Cores dinâmicas para tipos de consulta */
+      /* Pra cada tipo de consulta */
+      {% for tipo, cor in tipos_consulta_cores.items %}
+      .tipo-{{ tipo|slugify }} { /* Usando slugify para garantir que o nome seja válido como classe CSS */
+        background-color: {{ cor }} !important;
+      }
+      {% endfor %}
+
+      .historico-content {
+        color: #333;
+        font-size: 16px;
+        line-height: 1.8;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-left: 4px solid #007bff;
+      }
+
+      .historico-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: #6c757d;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+      }
+
+      .empty-state h3 {
+        margin-bottom: 15px;
+        color: #495057;
+      }
+
+      .empty-state p {
+        margin-bottom: 20px;
+      }
+
+      .footer-actions {
+        text-align: center;
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      @media (max-width: 768px) {
+        .actions-header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .historico-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .historico-meta {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .footer-actions {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>
+        <i class="fas fa-file-medical"></i> Histórico Clínico
+      </h1>
+    </div>
+    <div class="patient-info">
+      <div class="patient-name">
+        <i class="fas fa-user"></i> {{ paciente.nome }}
+      </div>
+      <div class="patient-details">
+        ID: #{{ paciente.id|stringformat:"04d" }} • <i class="fas fa-envelope"></i> {{ paciente.email }} • <i class="fas fa-phone"></i>
+        {{ paciente.telefone }} • <i class="fas fa-birthday-cake"></i> {{ paciente.idade }} anos
+      </div>
+    </div>
+    <div class="actions-header">
+      <h2 style="color: #333; margin: 0">
+        <i class="fas fa-clipboard-list"></i> Registros Médicos de {{ paciente.nome }}
+      </h2>
+      <a href="{% url 'novo_historico' paciente.id %}" class="btn btn-success"><i class="fas fa-plus"></i> Novo Registro</a>
+    </div>
+    <div class="historicos-container">
+      {% if historicos %}
+        {% for historico in historicos %}
+          <div class="historico-item"
+               onclick="window.location.href='{% url 'detalhar_historico' historico.id %}'"
+               style="cursor: pointer">
+            <div class="historico-header">
+              <div class="historico-date">
+                <i class="fas fa-calendar-alt"></i> {{ historico.data_consulta|date:"d/m/Y H:i" }}
+              </div>
+              <div class="historico-tipo tipo-{{ historico.tipo_consulta|slugify|default:'consulta' }}">
+                {{ historico.tipo_consulta|default:"Consulta" }}
+              </div>
+            </div>
+            <div class="historico-content">
+              <div style="max-height: 80px; overflow: hidden;">{{ historico.descricao|truncatewords:25 }}</div>
+            </div>
+            <div class="historico-meta">
+              <div style="display: flex;
+                          justify-content: space-between;
+                          align-items: center;
+                          flex-wrap: wrap;
+                          gap: 10px">
+                <div>
+                  <span style="display: inline-block; margin-right: 15px;">
+                    <i class="fas fa-stethoscope"></i> <strong>Diagnóstico:</strong> {{ historico.diagnostico|default:"Não informado" }}
+                  </span>
+                  {% if historico.medicamentos_prescritos.exists %}
+                    <span style="display: inline-block; margin-right: 15px;">
+                      <i class="fas fa-pills"></i> <strong>Medicamentos:</strong> {{ historico.medicamentos_prescritos.count }}
+                    </span>
+                  {% endif %}
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <span style="font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-eye"></i> Clique para ver detalhes
+                  </span>
+                  <!-- ao clicar no link, impede a propagação do evento para o item do histórico -->
+                  <a href="{% url 'editar_historico' historico.id %}"
+                     class="btn btn-sm"
+                     onclick="event.stopPropagation()"
+                     style="background-color: #ffc107;
+                            color: #212529;
+                            padding: 5px 10px;
+                            font-size: 12px;
+                            text-decoration: none;
+                            border-radius: 4px">
+                    <i class="fas fa-edit"></i> Editar
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h3>
+            <i class="fas fa-file-medical-alt text-muted"></i> Nenhum registro encontrado
+          </h3>
+          <p>Este paciente ainda não possui registros no histórico clínico.</p>
+          <p>Clique no botão abaixo para adicionar o primeiro registro:</p>
+          <a href="{% url 'novo_historico' paciente.id %}" class="btn btn-success"><i class="fas fa-plus"></i> Primeiro Registro</a>
+        </div>
+      {% endif %}
+    </div>
+    <div class="footer-actions">
+      <a href="{% url 'detalhar_paciente' paciente.id %}"
+         class="btn btn-secondary"><i class="fas fa-eye"></i> Ver Dados do Paciente</a>
+      <a href="{% url 'listar_pacientes' %}" class="btn btn-secondary"><i class="fas fa-users"></i> Lista de Pacientes</a>
+      <a href="{% url 'lista_historicos_geral' %}" class="btn btn-secondary"><i class="fas fa-file-medical-alt"></i> Lista de Históricos</a>
+      <a href="{% url 'menu' %}" class="btn btn-secondary"><i class="fas fa-home"></i> Menu Principal</a>
+    </div>
+  </body>
+</html>

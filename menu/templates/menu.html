@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menu Principal - Sistema Clínica</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          rel="stylesheet" />
+    <style>
+      html {
+        background-color: #a7d7ff;
+      }
+
+      body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+      }
+
+      .header-section {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        text-align: center;
+      }
+
+      .logo-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        /* margin-bottom: 1rem; */
+      }
+
+      .logo-container img {
+        width: 120px;
+        height: 120px;
+        margin-right: 1rem;
+        /* border-radius: 50%; */
+        /* border: 3px solid white; */
+      }
+
+      .welcome-text {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.9;
+      }
+
+      .system-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 0;
+      }
+
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .menu-card {
+        background: white;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: none;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .menu-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        color: #007bff;
+      }
+
+      .menu-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+        color: #333;
+      }
+
+      .menu-description {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+
+      .menu-stats {
+        background-color: #f8f9fa;
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        color: #495057;
+      }
+
+      .stats-admin {
+        background-color: #ffe5e5;
+        color: #721c24;
+      }
+
+      .logout-section {
+        text-align: center;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .btn-logout {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 10px rgba(220, 53, 69, 0.3);
+        cursor: pointer;
+      }
+
+      .btn-logout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        color: white;
+      }
+
+      .quick-actions {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .quick-actions h3 {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+      }
+
+      .quick-btn {
+        display: inline-block;
+        background: #28a745;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        margin: 0.25rem;
+        font-size: 0.9rem;
+        transition: background-color 0.3s ease;
+      }
+
+      .quick-btn:hover {
+        background: #218838;
+        color: white;
+        text-decoration: none;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          margin: 10px;
+          padding: 20px;
+        }
+
+        .menu-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .system-title {
+          font-size: 2rem;
+        }
+
+        .logo-container {
+          flex-direction: column;
+        }
+
+        .logo-container img {
+          margin-right: 0;
+          margin-bottom: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header-section">
+      <div class="logo-container">
+        <img src="/static/logo.webp" alt="Logo Clínica" width="120" height="120" />
+        <div>
+          {% if user.is_authenticated %}<div class="welcome-text">Bem-vindo, {{ user.username }}!</div>{% endif %}
+          <h1 class="system-title">Sistema Clínica</h1>
+        </div>
+        <div>
+          <p style="font-size: 1.2rem; margin: 0;">{% now "d/m/Y" %}</p>
+          <p style="font-size: 1.2rem; margin: 0;">{% now "H:i" %}</p>
+        </div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <h3>
+        <i class="fas fa-bolt"></i> Ações Rápidas
+      </h3>
+      <a href="{% url 'novo_paciente' %}" class="quick-btn">
+        <i class="fas fa-user-plus"></i> Novo Paciente
+      </a>
+      <a href="{% url 'criar_medicamento' %}" class="quick-btn">
+        <i class="fas fa-pills"></i> Novo Medicamento
+      </a>
+      <a href="{% url 'criar_tipo_consulta' %}" class="quick-btn">
+        <i class="fas fa-stethoscope"></i> Novo Tipo de Consulta
+      </a>
+    </div>
+    <div class="menu-grid">
+      <a href="{% url 'listar_pacientes' %}" class="menu-card">
+        <div class="menu-icon">
+          <i class="fas fa-users"></i>
+        </div>
+        <div class="menu-title">Pacientes</div>
+        <div class="menu-description">Gerencie o cadastro de pacientes, consulte informações pessoais e histórico médico</div>
+      </a>
+      <a href="{% url 'lista_historicos_geral' %}" class="menu-card">
+        <div class="menu-icon">
+          <i class="fas fa-file-medical"></i>
+        </div>
+        <div class="menu-title">Históricos Médicos</div>
+        <div class="menu-description">Visualize e registre consultas, diagnósticos, medicações e evolução dos pacientes</div>
+      </a>
+      <a href="{% url 'index_cadastros' %}" class="menu-card">
+        <div class="menu-icon">
+          <i class="fas fa-database"></i>
+        </div>
+        <div class="menu-title">Cadastros</div>
+        <div class="menu-description">Gerencie medicamentos, diagnósticos, tipos de consulta, alergias e doenças</div>
+        <div class="menu-stats">
+          <i class="fas fa-cogs"></i> Base de dados do sistema
+        </div>
+      </a>
+      <a href="{% url 'admin:index' %}" class="menu-card">
+        <div class="menu-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="menu-title">Administração</div>
+        <div class="menu-description">Acesso ao painel administrativo do Django para configurações avançadas</div>
+        <div class="menu-stats stats-admin">
+          <i class="fas fa-user-shield"></i> Apenas administradores
+        </div>
+      </a>
+    </div>
+    <div class="logout-section">
+      <p style="color: #666; margin-bottom: 1rem;">
+        <i class="fas fa-clock"></i> Sessão ativa desde {{ user.last_login|date:"d/m/Y H:i" }}
+      </p>
+      <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">
+          <i class="fas fa-sign-out-alt"></i> Sair do Sistema
+        </button>
+      </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

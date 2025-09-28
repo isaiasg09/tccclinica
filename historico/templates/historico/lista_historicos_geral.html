@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Históricos Gerais - Sistema Clínica</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- FontAwesome 6 CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+      html {
+        background-color: #a7d7ff;
+      }
+      body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-bottom: 3px solid #007bff;
+        padding-bottom: 15px;
+        margin-bottom: 10px;
+      }
+
+      .stats-container {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        text-align: center;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 15px;
+      }
+
+      .stat-card {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+      }
+
+      .historicos-container {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin-bottom: 30px;
+      }
+
+      .historico-item {
+        padding: 25px;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.3s ease;
+      }
+
+      .historico-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .historico-item:last-child {
+        border-bottom: none;
+      }
+
+      .historico-header {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
+
+      .historico-date {
+        background-color: #007bff;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .paciente-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .paciente-nome {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .paciente-id {
+        background-color: #6c757d;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .historico-tipo {
+        background-color: #28a745;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .historico-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+      }
+
+      .btn-info {
+        background-color: #17a2b8;
+        color: white;
+      }
+
+      .btn-info:hover {
+        background-color: #138496;
+        color: white;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background-color: #007bff;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #0056b3;
+        color: white;
+        text-decoration: none;
+      }
+
+      .historico-content {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #555;
+        margin-bottom: 15px;
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+      }
+
+      .medicamentos-prescritos {
+        background-color: #e3f2fd;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+        border-left: 4px solid #2196f3;
+      }
+
+      .medicamentos-prescritos strong {
+        color: #1976d2;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .medicamentos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .medicamento-card {
+        background-color: white;
+        padding: 12px;
+        border-radius: 6px;
+        border: 1px solid #e3f2fd;
+      }
+
+      .medicamento-nome {
+        font-weight: bold;
+        color: #1976d2;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .medicamento-detalhes {
+        font-size: 13px;
+        color: #666;
+      }
+
+      .historico-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e0e0e0;
+        font-size: 13px;
+        color: #666;
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+      }
+
+      .empty-state h3 {
+        margin-bottom: 10px;
+        color: #495057;
+      }
+
+      .footer-actions {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .btn {
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background-color: #0056b3;
+        text-decoration: none;
+        color: white;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+      }
+
+      .btn-secondary:hover {
+        background-color: #545b62;
+      }
+
+      @media (max-width: 768px) {
+        .historico-header {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          text-align: center;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .medicamentos-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .historico-meta {
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>
+        <i class="fas fa-history"></i> Históricos Gerais do Sistema
+      </h1>
+    </div>
+    <div class="stats-container">
+      <h3>
+        <i class="fas fa-chart-bar"></i> Estatísticas do Sistema
+      </h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">{{ historicos|length }}</div>
+          <div class="stat-label">Registros Médicos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">
+            {% regroup historicos by paciente as pacientes_list %}
+            {{ pacientes_list|length }}
+          </div>
+          <div class="stat-label">Pacientes com Histórico</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">
+            {% if historicos %}
+              {{ historicos.first.data_consulta|date:"m/Y" }}
+            {% else %}
+              --
+            {% endif %}
+          </div>
+          <div class="stat-label">Último Registro</div>
+        </div>
+      </div>
+    </div>
+    <div class="historicos-container">
+      {% if historicos %}
+        {% for historico in historicos %}
+          <div class="historico-item"
+               onclick="window.location.href='{% url 'detalhar_historico' historico.id %}'"
+               style="cursor: pointer"
+               onmouseover="this.style.backgroundColor='#f8f9fa'"
+               onmouseout="this.style.backgroundColor='white'">
+            <div class="historico-header">
+              <div class="historico-date">
+                <i class="fas fa-calendar-alt"></i>
+                {{ historico.data_consulta|date:"d/m/Y H:i" }}
+              </div>
+              <div class="paciente-info">
+                <span class="paciente-id">#{{ historico.paciente.id|stringformat:"04d" }}</span>
+                <span class="paciente-nome">{{ historico.paciente.nome }}</span>
+              </div>
+              <div class="historico-tipo tipo-{{ historico.tipo_consulta|slugify|default:'consulta' }}">
+                {{ historico.tipo_consulta|default:"Consulta" }}
+              </div>
+            </div>
+            <div class="historico-content">
+              <div style="max-height: 80px; overflow: hidden;">{{ historico.descricao|truncatewords:25 }}</div>
+            </div>
+            <div class="historico-meta">
+              <div style="display: flex;
+                          justify-content: space-between;
+                          align-items: center;
+                          flex-wrap: wrap;
+                          gap: 10px">
+                <div>
+                  <span style="display: inline-block; margin-right: 15px;">
+                    <i class="fas fa-stethoscope"></i> <strong>Diagnóstico:</strong> {{ historico.diagnostico|default:"Não informado" }}
+                  </span>
+                  {% if historico.medicamentos_prescritos.exists %}
+                    <span style="display: inline-block; margin-right: 15px;">
+                      <i class="fas fa-pills"></i> <strong>Medicamentos:</strong> {{ historico.medicamentos_prescritos.count }}
+                    </span>
+                  {% endif %}
+                  {% if historico.doencas_previas.exists %}
+                    <span style="display: inline-block; margin-right: 15px;">
+                      <i class="fas fa-virus"></i> <strong>Doenças:</strong> {{ historico.doencas_previas.count }}
+                    </span>
+                  {% endif %}
+                  {% if historico.alergias_registradas.exists %}
+                    <span style="display: inline-block; margin-right: 15px;">
+                      <i class="fas fa-exclamation-triangle"></i> <strong>Alergias:</strong> {{ historico.alergias_registradas.count }}
+                    </span>
+                  {% endif %}
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                  <span style="font-size: 12px; color: #6c757d;">
+                    <i class="fas fa-eye"></i> Clique para ver detalhes
+                  </span>
+                  <a href="{% url 'lista_historicos' historico.paciente.id %}"
+                     class="btn btn-sm"
+                     onclick="event.stopPropagation()"
+                     style="background-color: #17a2b8;
+                            color: white;
+                            padding: 5px 10px;
+                            font-size: 12px;
+                            text-decoration: none;
+                            border-radius: 4px;
+                            margin-right: 5px">
+                    <i class="fas fa-history"></i> Histórico do Paciente
+                  </a>
+                  <a href="{% url 'editar_historico' historico.id %}"
+                     class="btn btn-sm"
+                     onclick="event.stopPropagation()"
+                     style="background-color: #ffc107;
+                            color: #212529;
+                            padding: 5px 10px;
+                            font-size: 12px;
+                            text-decoration: none;
+                            border-radius: 4px">
+                    <i class="fas fa-edit"></i> Editar
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <h3>
+            <i class="fas fa-file-medical-alt text-muted"></i> Nenhum registro encontrado
+          </h3>
+          <p>Ainda não há registros médicos no sistema.</p>
+          <p>Os históricos aparecerão aqui conforme forem criados.</p>
+        </div>
+      {% endif %}
+    </div>
+    <div class="footer-actions">
+      <a href="{% url 'listar_pacientes' %}" class="btn btn-secondary">
+        <i class="fas fa-users"></i> Lista de Pacientes
+      </a>
+      <a href="{% url 'menu' %}" class="btn btn-secondary">
+        <i class="fas fa-home"></i> Menu Principal
+      </a>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detalhes do Paciente - {{ paciente.nome }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          rel="stylesheet" />
+    <style>
+      html {
+        background-color: #a7d7ff;
+      }
+      body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 28px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-bottom: 3px solid #007bff;
+        padding-bottom: 15px;
+        text-align: center;
+      }
+
+      .patient-card {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        margin-bottom: 30px;
+      }
+
+      .patient-info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .info-item {
+        background-color: #f8f9fa;
+        padding: 15px;
+        /* border-radius: 8px; */
+        border-left: 4px solid #007bff;
+      }
+
+      .info-label {
+        font-weight: bold;
+        color: #495057;
+        font-size: 14px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        letter-spacing: 1px;
+      }
+
+      .info-value {
+        color: #333;
+        font-size: 18px;
+        font-weight: 500;
+      }
+
+      .actions {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .btn {
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        margin: 0 10px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: background-color 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3);
+      }
+
+      .btn:hover {
+        background-color: #0056b3;
+        text-decoration: none;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+      }
+
+      .btn-secondary:hover {
+        background-color: #545b62;
+      }
+
+      .btn-warning {
+        background-color: #ffc107;
+        color: #212529;
+      }
+
+      .btn-warning:hover {
+        background-color: #e0a800;
+        color: #212529;
+      }
+
+      @media (max-width: 768px) {
+        .patient-info {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .btn {
+          margin: 5px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>
+        <i class="fas fa-user-circle"></i> Detalhes do Paciente
+      </h1>
+    </div>
+    <div class="patient-card">
+      <div class="patient-info">
+        <div class="info-item">
+          <div class="info-label">Nome Completo</div>
+          <div class="info-value">{{ paciente.nome }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">ID do Paciente</div>
+          <div class="info-value">#{{ paciente.id|stringformat:"04d" }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Data de Nascimento</div>
+          <div class="info-value">{{ paciente.data_nascimento|date:"d/m/Y" }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Idade</div>
+          <div class="info-value">{{ paciente.idade }} anos</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">CPF</div>
+          <div class="info-value">{{ paciente.cpf }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Telefone</div>
+          <div class="info-value">{{ paciente.telefone }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">E-mail</div>
+          <div class="info-value">{{ paciente.email }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Sexo</div>
+          <div class="info-value">{{ paciente.sexo }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <a href="{% url 'editar_paciente' paciente.pk %}"
+         class="btn btn-warning"> <i class="fas fa-pencil-alt"></i> Editar Paciente</a>
+      <a href="{% url 'listar_pacientes' %}" class="btn btn-secondary"> <i class="fas fa-arrow-left"></i> Voltar à Lista</a>
+    </div>
+  </body>
+</html>

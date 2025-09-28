@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }} - Sistema de Clínica</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .header-section {
+        background: linear-gradient(135deg, #dc3545 0%, #a71e2a 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .nav-breadcrumb {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.375rem;
+        margin-bottom: 2rem;
+      }
+
+      .form-section {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+      }
+
+      .required-field label::after {
+        content: " *";
+        color: #dc3545;
+      }
+
+      .form-help {
+        font-size: 0.875rem;
+        color: #6c757d;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h1 class="mb-0"><i class="fas fa-disease me-2"></i>{{ title }}</h1>
+            <p class="mb-0 mt-2">
+              {% if doenca %} Edite as informações da doença {% else %} Cadastre
+              uma nova doença no sistema {% endif %}
+            </p>
+          </div>
+          <div class="col-md-4 text-end">
+            <a href="{% url 'listar_doencas' %}" class="btn btn-outline-light">
+              <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light ms-2">
+              <i class="fas fa-sign-out-alt me-2"></i>Sair
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- Navegação/Breadcrumb -->
+      <div class="nav-breadcrumb">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'menu' %}">Menu</a></li>
+            <li class="breadcrumb-item">
+              <a href="{% url 'index_cadastros' %}">Cadastros</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a href="{% url 'listar_doencas' %}">Doenças</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+              {{ title }}
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Alertas -->
+      {% if messages %} {% for message in messages %}
+      <div
+        class="alert alert-{{ message.tags }} alert-dismissible fade show"
+        role="alert"
+      >
+        {{ message }}
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="alert"
+        ></button>
+      </div>
+      {% endfor %} {% endif %}
+
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card form-section">
+            <div class="card-header">
+              <h5 class="card-title mb-0">
+                <i class="fas fa-disease me-2"></i>
+                {% if doenca %} Editando: {{ doenca.nome }} {% else %}
+                Informações da Doença {% endif %}
+              </h5>
+            </div>
+            <div class="card-body">
+              <form method="post">
+                {% csrf_token %}
+
+                <div class="row">
+                  <!-- Nome -->
+                  <div class="col-md-12 mb-3 required-field">
+                    <label for="{{ form.nome.id_for_label }}" class="form-label"
+                      >{{ form.nome.label }}</label
+                    >
+                    {{ form.nome }} {% if form.nome.errors %}
+                    <div class="text-danger small">
+                      {{ form.nome.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">
+                      Nome da doença ou condição médica
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Código CID -->
+                  <div class="col-md-6 mb-3">
+                    <label
+                      for="{{ form.codigo_cid.id_for_label }}"
+                      class="form-label"
+                      >{{ form.codigo_cid.label }}</label
+                    >
+                    {{ form.codigo_cid }} {% if form.codigo_cid.errors %}
+                    <div class="text-danger small">
+                      {{ form.codigo_cid.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">Ex: I10, E11, M79.3</div>
+                  </div>
+
+                  <!-- Categoria -->
+                  <div class="col-md-6 mb-3">
+                    <label
+                      for="{{ form.categoria.id_for_label }}"
+                      class="form-label"
+                      >{{ form.categoria.label }}</label
+                    >
+                    {{ form.categoria }} {% if form.categoria.errors %}
+                    <div class="text-danger small">
+                      {{ form.categoria.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">
+                      Categoria ou especialidade médica
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- É Crônica -->
+                  <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                      {{ form.eh_cronica }}
+                      <label
+                        class="form-check-label"
+                        for="{{ form.eh_cronica.id_for_label }}"
+                      >
+                        {{ form.eh_cronica.label }}
+                      </label>
+                    </div>
+                    {% if form.eh_cronica.errors %}
+                    <div class="text-danger small">
+                      {{ form.eh_cronica.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">
+                      Marque se a doença é crônica (permanente ou de longa
+                      duração)
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Descrição -->
+                  <div class="col-md-12 mb-3">
+                    <label
+                      for="{{ form.descricao.id_for_label }}"
+                      class="form-label"
+                      >{{ form.descricao.label }}</label
+                    >
+                    {{ form.descricao }} {% if form.descricao.errors %}
+                    <div class="text-danger small">
+                      {{ form.descricao.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">Descrição detalhada da doença</div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Ativo -->
+                  <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                      {{ form.ativo }}
+                      <label
+                        class="form-check-label"
+                        for="{{ form.ativo.id_for_label }}"
+                      >
+                        {{ form.ativo.label }}
+                      </label>
+                    </div>
+                    {% if form.ativo.errors %}
+                    <div class="text-danger small">
+                      {{ form.ativo.errors.0 }}
+                    </div>
+                    {% endif %}
+                    <div class="form-help">
+                      Doenças inativas não aparecerão nas listas de seleção
+                    </div>
+                  </div>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between">
+                  <a
+                    href="{% url 'listar_doencas' %}"
+                    class="btn btn-secondary"
+                  >
+                    <i class="fas fa-times me-2"></i>Cancelar
+                  </a>
+                  <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-save me-2"></i>
+                    {% if doenca %}Atualizar{% else %}Salvar{% endif %}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

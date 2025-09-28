@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+          content="Edição de registro clínico completo do paciente: histórico médico, medicamentos, diagnósticos, doenças, alergias e tratamentos no Sistema Clínica." />
+    <meta name="keywords"
+          content="clínica, histórico médico, consulta, diagnóstico, medicamentos, doenças, alergias, tratamentos, paciente, registro clínico, edição" />
+    <title>Editar Registro - {{ paciente.nome }} - Sistema Clínica</title>
+    <!-- DEPENDÊNCIAS EXTERNAS -->
+    <!-- Bootstrap 5 CSS - Framework CSS responsivo -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- FontAwesome 6 CSS - Biblioteca de ícones -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+      /* 
+      =====================================================================
+      ESTILOS CUSTOMIZADOS - SISTEMA MÉDICO
+      =====================================================================
+      CSS organizado em seções funcionais para manutenibilidade
+      */
+      
+      /* LAYOUT PRINCIPAL */
+      html {
+        background-color: #a7d7ff; /* Azul claro de fundo */
+      }
+      
+      body {
+        background-color: #f4f4f4;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        max-width: 800px; /* Largura máxima para legibilidade */
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+      }
+
+      /* HACK: Esconde queryset que aparece no template */
+      queryset {
+        display: none;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      /* HEADER E TÍTULOS */
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        color: #333;
+        font-size: 28px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        border-bottom: 3px solid #ffc107; /* Dourado para edição */
+        padding-bottom: 15px;
+        margin-bottom: 10px;
+      }
+
+      /* CARD DE INFORMAÇÕES DO PACIENTE */
+      .patient-info {
+        background-color: #fff3cd; /* Amarelo claro para edição */
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+        border-left: 5px solid #ffc107; /* Borda dourada */
+      }
+
+      .patient-name {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .patient-details {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .form-container {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      .form-label {
+        display: block;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 16px;
+      }
+
+      .form-label.required::after {
+        content: " *";
+        color: #dc3545;
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        transition: border-color 0.3s ease;
+        box-sizing: border-box;
+      }
+
+      .form-control:focus {
+        outline: none;
+        border-color: #ffc107; /* Dourado para edição */
+        box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+      }
+
+      .form-help {
+        font-size: 14px;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      .suggestions-container {
+        position: relative;
+      }
+
+      .input-group {
+        display: flex;
+        align-items: stretch;
+      }
+
+      .input-group .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        border-right: none;
+      }
+
+      .input-group .btn {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        white-space: nowrap;
+      }
+
+      .btn-outline-secondary {
+        background-color: transparent;
+        color: #6c757d;
+        border: 1px solid #6c757d1e;
+        box-shadow: none;
+      }
+
+      .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: white;
+        transform: none;
+      }
+
+      .suggestions-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+      }
+
+      .suggestion-item {
+        padding: 10px 15px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background-color 0.2s;
+      }
+
+      .suggestion-item:hover {
+        background-color: #f8f9fa;
+      }
+
+      .suggestion-item:last-child {
+        border-bottom: none;
+      }
+
+      .create-suggestion {
+        background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+        color: #1976d2;
+        font-weight: 500;
+        border-left: 4px solid #2196f3;
+      }
+
+      .create-suggestion:hover {
+        background: linear-gradient(135deg, #bbdefb, #e1bee7);
+        transform: translateX(2px);
+      }
+
+      .create-suggestion i {
+        margin-right: 8px;
+        color: #1976d2;
+      }
+
+      .suggestion-item.highlighted {
+        background-color: #e3f2fd;
+        border-left: 3px solid #2196f3;
+      }
+
+      .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0 0 0;
+        color: #dc3545;
+        font-size: 14px;
+      }
+
+      .errorlist li {
+        margin: 2px 0;
+      }
+
+      /* BOTÕES */
+      .btn {
+        display: inline-block;
+        background-color: #ffc107; /* Dourado para edição */
+        color: #212529;
+        text-decoration: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(255, 193, 7, 0.3);
+        /* border: none; */
+        cursor: pointer;
+      }
+
+      .btn:hover {
+        background-color: #e0a800;
+        text-decoration: none;
+        color: #212529;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(255, 193, 7, 0.4);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background-color: #545b62;
+        color: white;
+      }
+
+      .btn-success {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background-color: #218838;
+        color: white;
+      }
+
+      .btn-danger {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #c82333;
+        color: white;
+      }
+
+      .multi-section {
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 25px;
+        background-color: #f8f9fa;
+      }
+
+      .multi-section h3 {
+        color: #495057;
+        font-size: 18px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .multi-item {
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        position: relative;
+      }
+
+      .simple-item {
+        background-color: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        position: relative;
+      }
+
+      .item-remove {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #dc3545;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+      }
+
+      .item-remove:hover {
+        background: #c82333;
+        transform: scale(1.1);
+      }
+
+      .item-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .add-button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .add-button:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .error-message {
+        background-color: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #f5c6cb;
+      }
+
+      .success-message {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #c3e6cb;
+      }
+
+      @media (max-width: 768px) {
+        .item-row {
+          grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>
+        <i class="fas fa-edit"></i> Editar Registro Médico
+      </h1>
+    </div>
+    <div class="patient-info">
+      <div class="patient-name">
+        <i class="fas fa-user"></i> {{ paciente.nome }}
+      </div>
+      <div class="patient-details">
+        ID: #{{ paciente.id|stringformat:"04d" }} •
+        <i class="fas fa-envelope"></i> {{ paciente.email }} •
+        <i class="fas fa-phone"></i> {{ paciente.telefone }} •
+        <i class="fas fa-birthday-cake"></i> {{ paciente.idade }} anos
+      </div>
+    </div>
+    <form method="post" id="historico-form">
+      {% csrf_token %}
+      <div class="form-container">
+        <div class="form-group">
+          <label for="{{ form.data_consulta.id_for_label }}"
+                 class="form-label required">
+            <i class="fas fa-calendar-alt"></i> Data da Consulta
+          </label>
+          {{ form.data_consulta }}
+          {% if form.data_consulta.errors %}
+            <ul class="errorlist">
+              {% for error in form.data_consulta.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <div class="form-help">Data em que a consulta foi realizada</div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.tipo_consulta.id_for_label }}" class="form-label">
+            <i class="fas fa-stethoscope"></i> Tipo de Consulta
+          </label>
+          <div class="suggestions-container">
+            <div class="input-group">
+              {{ form.tipo_consulta }}
+              <a href="{% url 'criar_tipo_consulta' %}?nome="
+                 class="btn btn-outline-secondary btn-sm create-link"
+                 data-field="tipo_consulta"
+                 target="_blank">
+                <i class="fas fa-plus"></i> Criar novo
+              </a>
+              <button type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      onclick="location.reload()"
+                      title="Atualizar lista de tipos de consulta">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </div>
+            <div class="suggestions-list" id="suggestions-tipo_consulta">
+              <!-- Sugestões serão inseridas aqui via JavaScript -->
+            </div>
+          </div>
+          {% if form.tipo_consulta.errors %}
+            <ul class="errorlist">
+              {% for error in form.tipo_consulta.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <div class="form-help">Selecione ou digite o tipo de consulta</div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.descricao.id_for_label }}" class="form-label required">
+            <i class="fas fa-notes-medical"></i> Descrição da Consulta
+          </label>
+          {{ form.descricao }}
+          {% if form.descricao.errors %}
+            <ul class="errorlist">
+              {% for error in form.descricao.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <div class="form-help">Descreva detalhadamente o que ocorreu durante a consulta</div>
+        </div>
+        <div class="form-group">
+          <label for="{{ form.diagnostico.id_for_label }}" class="form-label">
+            <i class="fas fa-diagnoses"></i> Diagnóstico
+          </label>
+          <div class="suggestions-container">
+            <div class="input-group">
+              {{ form.diagnostico }}
+              <a href="{% url 'criar_diagnostico' %}?nome="
+                 class="btn btn-outline-secondary btn-sm create-link"
+                 data-field="diagnostico"
+                 target="_blank">
+                <i class="fas fa-plus"></i> Criar novo
+              </a>
+              <button type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      onclick="location.reload()"
+                      title="Atualizar lista de diagnósticos">
+                <i class="fas fa-sync-alt"></i>
+              </button>
+            </div>
+            <div class="suggestions-list" id="suggestions-diagnostico">
+              <!-- Sugestões serão inseridas aqui via JavaScript -->
+            </div>
+          </div>
+          {% if form.diagnostico.errors %}
+            <ul class="errorlist">
+              {% for error in form.diagnostico.errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <div class="form-help">Diagnóstico médico baseado na avaliação</div>
+        </div>
+        <!-- Seção de Medicamentos -->
+        <div class="multi-section">
+          <h3>
+            <i class="fas fa-pills"></i> Medicamentos Prescritos
+          </h3>
+          <div id="medicamentos-container">
+            {% for medicamento in medicamentos_prescritos %}
+              <div class="multi-item" data-item="medicamento">
+                <button type="button" class="item-remove" onclick="removeItem(this)">
+                  <i class="fas fa-times"></i>
+                </button>
+                <div class="item-row">
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-pill"></i> Medicamento
+                    </label>
+                    <div class="suggestions-container">
+                      <div class="input-group">
+                        <input type="text"
+                               name="medicamento_{{ forloop.counter0 }}"
+                               value="{{ medicamento.medicamento }}"
+                               class="form-control medicamento-input"
+                               placeholder="Digite o nome do medicamento...">
+                        <div class="btn-group-actions">
+                          <a href="#"
+                             class="btn btn-outline-secondary btn-sm create-link"
+                             data-field="medicamento"
+                             onclick="openCreateModal('medicamento', this.previousElementSibling.value)">
+                            <i class="fas fa-plus"></i>
+                          </a>
+                          <button type="button"
+                                  class="btn btn-outline-secondary btn-sm"
+                                  onclick="refreshDatalist('medicamento', 'medicamentos_list')"
+                                  title="Atualizar lista de medicamentos">
+                            <i class="fas fa-sync-alt"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="suggestions-list"
+                           id="suggestions-medicamento_{{ forloop.counter0 }}">
+                        <!-- Sugestões serão inseridas aqui via JavaScript -->
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-weight"></i> Dosagem
+                    </label>
+                    <input type="text"
+                           name="dosagem_{{ forloop.counter0 }}"
+                           value="{{ medicamento.dosagem }}"
+                           class="form-control"
+                           placeholder="Ex: 500mg, 1 comprimido...">
+                  </div>
+                </div>
+                <div class="item-row">
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-clock"></i> Frequência
+                    </label>
+                    <input type="text"
+                           name="frequencia_{{ forloop.counter0 }}"
+                           value="{{ medicamento.frequencia }}"
+                           class="form-control"
+                           placeholder="Ex: 2x ao dia, de 8 em 8 horas...">
+                  </div>
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-calendar-day"></i> Duração
+                    </label>
+                    <input type="text"
+                           name="duracao_{{ forloop.counter0 }}"
+                           value="{{ medicamento.duracao }}"
+                           class="form-control"
+                           placeholder="Ex: 7 dias, 2 semanas...">
+                  </div>
+                </div>
+                <div>
+                  <label class="form-label">
+                    <i class="fas fa-comment"></i> Observações
+                  </label>
+                  <textarea name="observacoes_{{ forloop.counter0 }}"
+                            class="form-control"
+                            rows="2"
+                            placeholder="Observações adicionais sobre o medicamento...">{{ medicamento.observacoes }}</textarea>
+                </div>
+              </div>
+            {% empty %}
+              <!-- Se não há medicamentos, mostrar um item vazio -->
+              <div class="multi-item" data-item="medicamento">
+                <button type="button" class="item-remove" onclick="removeItem(this)">
+                  <i class="fas fa-times"></i>
+                </button>
+                <div class="item-row">
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-pill"></i> Medicamento
+                    </label>
+                    <div class="suggestions-container">
+                      <div class="input-group">
+                        <input type="text"
+                               name="medicamento_0"
+                               class="form-control medicamento-input"
+                               placeholder="Digite o nome do medicamento...">
+                        <div class="btn-group-actions">
+                          <a href="#"
+                             class="btn btn-outline-secondary btn-sm create-link"
+                             data-field="medicamento"
+                             onclick="openCreateModal('medicamento', this.previousElementSibling.value)">
+                            <i class="fas fa-plus"></i>
+                          </a>
+                          <button type="button"
+                                  class="btn btn-outline-secondary btn-sm"
+                                  onclick="refreshDatalist('medicamento', 'medicamentos_list')"
+                                  title="Atualizar lista de medicamentos">
+                            <i class="fas fa-sync-alt"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="suggestions-list" id="suggestions-medicamento_0">
+                        <!-- Sugestões serão inseridas aqui via JavaScript -->
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-weight"></i> Dosagem
+                    </label>
+                    <input type="text"
+                           name="dosagem_0"
+                           class="form-control"
+                           placeholder="Ex: 500mg, 1 comprimido...">
+                  </div>
+                </div>
+                <div class="item-row">
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-clock"></i> Frequência
+                    </label>
+                    <input type="text"
+                           name="frequencia_0"
+                           class="form-control"
+                           placeholder="Ex: 2x ao dia, de 8 em 8 horas...">
+                  </div>
+                  <div>
+                    <label class="form-label">
+                      <i class="fas fa-calendar-day"></i> Duração
+                    </label>
+                    <input type="text"
+                           name="duracao_0"
+                           class="form-control"
+                           placeholder="Ex: 7 dias, 2 semanas...">
+                  </div>
+                </div>
+                <div>
+                  <label class="form-label">
+                    <i class="fas fa-comment"></i> Observações
+                  </label>
+                  <textarea name="observacoes_0"
+                            class="form-control"
+                            rows="2"
+                            placeholder="Observações adicionais sobre o medicamento..."></textarea>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          <button type="button" class="add-button" onclick="addMedicamento()">
+            <i class="fas fa-plus"></i> Adicionar Medicamento
+          </button>
+        </div>
+        <!-- Seção de Doenças Prévias -->
+        <div class="multi-section">
+          <h3>
+            <i class="fas fa-virus"></i> Doenças Prévias
+          </h3>
+          <div id="doencas-container">
+            {% for doenca in doencas_previas %}
+              <div class="simple-item" data-item="doenca">
+                <button type="button" class="item-remove" onclick="removeItem(this)">
+                  <i class="fas fa-times"></i>
+                </button>
+                <div>
+                  <label class="form-label">
+                    <i class="fas fa-disease"></i> Doença
+                  </label>
+                  <div class="suggestions-container">
+                    <div class="input-group">
+                      <input type="text"
+                             name="doenca_{{ forloop.counter0 }}"
+                             value="{{ doenca.nome }}"
+                             class="form-control doenca-input"
+                             list="doencas_list"
+                             placeholder="Digite o nome da doença...">
+                      <div class="btn-group-actions">
+                        <button type="button"
+                                class="btn btn-outline-primary btn-sm create-doenca-btn"
+                                title="Criar nova doença">
+                          <i class="fas fa-plus"></i>
+                        </button>
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm refresh-doencas-btn"
+                                title="Atualizar lista">
+                          <i class="fas fa-sync-alt"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="suggestions-list"
+                         id="doenca-suggestions-{{ forloop.counter0 }}"></div>
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <!-- Se não há doenças, não mostrar item vazio inicialmente -->
+            {% endfor %}
+          </div>
+          <button type="button" class="add-button" onclick="addDoenca()">
+            <i class="fas fa-plus"></i> Adicionar Doença Prévia
+          </button>
+        </div>
+        <!-- Seção de Alergias -->
+        <div class="multi-section">
+          <h3>
+            <i class="fas fa-exclamation-triangle"></i> Alergias
+          </h3>
+          <div id="alergias-container">
+            {% for alergia in alergias_registradas %}
+              <div class="simple-item" data-item="alergia">
+                <button type="button" class="item-remove" onclick="removeItem(this)">
+                  <i class="fas fa-times"></i>
+                </button>
+                <div>
+                  <label class="form-label">
+                    <i class="fas fa-allergies"></i> Alergia
+                  </label>
+                  <div class="suggestions-container">
+                    <div class="input-group">
+                      <input type="text"
+                             name="alergia_{{ forloop.counter0 }}"
+                             value="{{ alergia.nome }}"
+                             class="form-control alergia-input"
+                             list="alergias_list"
+                             placeholder="Digite o nome da alergia...">
+                      <div class="btn-group-actions">
+                        <button type="button"
+                                class="btn btn-outline-primary btn-sm create-alergia-btn"
+                                title="Criar nova alergia">
+                          <i class="fas fa-plus"></i>
+                        </button>
+                        <button type="button"
+                                class="btn btn-outline-secondary btn-sm refresh-alergias-btn"
+                                title="Atualizar lista">
+                          <i class="fas fa-sync-alt"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="suggestions-list"
+                         id="alergia-suggestions-{{ forloop.counter0 }}"></div>
+                  </div>
+                </div>
+              </div>
+            {% empty %}
+              <!-- Se não há alergias, não mostrar item vazio inicialmente -->
+            {% endfor %}
+          </div>
+          <button type="button" class="add-button" onclick="addAlergia()">
+            <i class="fas fa-plus"></i> Adicionar Alergia
+          </button>
+        </div>
+        <!-- Datalists para autocomplete -->
+        <datalist id="tipos_consulta_list">
+          {% for tipo in tipos_consulta %}<option value="{{ tipo.nome }}"></option>{% endfor %}
+        </datalist>
+        <datalist id="diagnosticos_list">
+          {% for diagnostico in diagnosticos %}<option value="{{ diagnostico.nome }}"></option>{% endfor %}
+        </datalist>
+        <datalist id="medicamentos_list">
+          {% for medicamento in medicamentos %}<option value="{{ medicamento.nome }}"></option>{% endfor %}
+        </datalist>
+        <datalist id="doencas_list">
+          {% for doenca in doencas %}<option value="{{ doenca.nome }}"></option>{% endfor %}
+        </datalist>
+        <datalist id="alergias_list">
+          {% for alergia in alergias %}<option value="{{ alergia.nome }}"></option>{% endfor %}
+        </datalist>
+        <div class="form-actions">
+          <button type="submit" class="btn">
+            <i class="fas fa-save"></i> Salvar Alterações
+          </button>
+          <a href="{% url 'lista_historicos' paciente.id %}"
+             class="btn btn-secondary">
+            <i class="fas fa-times"></i> Cancelar
+          </a>
+        </div>
+      </div>
+    </form>
+    <script>
+      /**
+       * ========================================
+       * JAVASCRIPT - EDIÇÃO DE HISTÓRICO MÉDICO
+       * ========================================
+       * 
+       * Funcionalidades implementadas:
+       * 1. Adição dinâmica de medicamentos múltiplos
+       * 2. Adição dinâmica de doenças múltiplas  
+       * 3. Adição dinâmica de alergias múltiplas
+       * 4. Remoção de itens individuais
+       * 5. Validação de dados contra cadastros existentes
+       * 6. Configuração de autocomplete para campos existentes
+       * 
+       * Tecnologias utilizadas:
+       * - JavaScript ES6+ vanilla
+       * - DOM manipulation avançada
+       * - Event listeners
+       * - Validação em tempo real
+       * - Template literals
+       */
+
+      // Contadores para identificação única de elementos dinâmicos
+      // Inicializa com o número de itens já existentes no banco
+            let medicamentoCounter = parseInt('{{ medicamentos_prescritos|length|default:1 }}', 10) || 1;
+            let doencaCounter = parseInt('{{ doencas_previas|length|default:0 }}', 10) || 0;
+            let alergiaCounter = parseInt('{{ alergias_registradas|length|default:0 }}', 10) || 0;
+      /**
+             * Adiciona um novo campo de medicamento ao formulário
+       * Cria uma estrutura HTML complexa com múltiplos campos
+       * - Medicamento (com autocomplete)
+       * - Dosagem  
+       * - Frequência
+       * - Duração
+       * - Observações
+       */
+      /**
+       * Adiciona um novo campo de medicamento ao formulário
+       * Cria uma estrutura HTML complexa com múltiplos campos
+       * - Medicamento (com autocomplete)
+       * - Dosagem  
+       * - Frequência
+       * - Duração
+       * - Observações
+       */
+      function addMedicamento() {
+        // Obtém o container onde os medicamentos serão inseridos
+        const container = document.getElementById('medicamentos-container');
+        
+        // Cria um novo elemento div para o medicamento
+        const newItem = document.createElement('div');
+        newItem.className = 'multi-item'; // Classe CSS para estilização
+        newItem.setAttribute('data-item', 'medicamento'); // Identifica o tipo de item
+        
+        // Constrói o HTML do novo medicamento usando template literals
+        // Inclui todos os campos necessários com IDs únicos baseados no contador
+        newItem.innerHTML = `
+          <button type="button" class="item-remove" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="item-row">
+            <div>
+              <label class="form-label">
+                <i class="fas fa-pill"></i> Medicamento
+              </label>
+              <div class="suggestions-container">
+                <div class="input-group">
+                  <input type="text" name="medicamento_${medicamentoCounter}" class="form-control medicamento-input" list="medicamentos_list" placeholder="Digite o nome do medicamento...">
+                  <div class="btn-group-actions">
+                    <button type="button" class="btn btn-outline-primary btn-sm create-medicamento-btn" title="Criar novo medicamento">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm refresh-medicamentos-btn" title="Atualizar lista">
+                      <i class="fas fa-sync-alt"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="suggestions-list" id="suggestions-medicamento_${medicamentoCounter}"></div>
+              </div>
+            </div>
+            <div>
+              <label class="form-label">
+                <i class="fas fa-weight"></i> Dosagem
+              </label>
+              <input type="text" name="dosagem_${medicamentoCounter}" class="form-control" placeholder="Ex: 500mg, 1 comprimido...">
+            </div>
+          </div>
+          <div class="item-row">
+            <div>
+              <label class="form-label">
+                <i class="fas fa-clock"></i> Frequência
+              </label>
+              <input type="text" name="frequencia_${medicamentoCounter}" class="form-control" placeholder="Ex: 2x ao dia, de 8 em 8 horas...">
+            </div>
+            <div>
+              <label class="form-label">
+                <i class="fas fa-calendar-day"></i> Duração
+              </label>
+              <input type="text" name="duracao_${medicamentoCounter}" class="form-control" placeholder="Ex: 7 dias, 2 semanas...">
+            </div>
+          </div>
+          <div>
+            <label class="form-label">
+              <i class="fas fa-comment"></i> Observações
+            </label>
+            <textarea name="observacoes_${medicamentoCounter}" class="form-control" rows="2" placeholder="Observações adicionais sobre o medicamento..."></textarea>
+          </div>
+        `;
+        
+        // Adiciona o novo elemento ao DOM
+        container.appendChild(newItem);
+        
+        // Configura sugestões para o novo campo
+        const newInput = newItem.querySelector('.medicamento-input');
+        if (newInput) {
+          setupSuggestions(newInput, 'medicamentos_list', `suggestions-medicamento_${medicamentoCounter}`);
+        }
+        
+        // Incrementa o contador para o próximo medicamento
+        medicamentoCounter++;
+      }
+
+      /**
+       * Adiciona um novo campo de doença ao formulário
+       * Interface mais simples com apenas o nome da doença
+       */
+      /**
+       * Adiciona um novo campo de doença ao formulário
+       * Interface mais simples com apenas o nome da doença
+       */
+      function addDoenca() {
+        // Obtém o container específico para doenças
+        const container = document.getElementById('doencas-container');
+        
+        // Cria elemento para nova doença
+        const newItem = document.createElement('div');
+        newItem.className = 'simple-item'; // Classe para itens simples
+        newItem.setAttribute('data-item', 'doenca');
+        
+        // HTML mais simples para doença (apenas nome)
+        newItem.innerHTML = `
+          <button type="button" class="item-remove" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+          </button>
+          <div>
+            <label class="form-label">
+              <i class="fas fa-disease"></i> Doença
+            </label>
+            <div class="suggestions-container">
+              <div class="input-group">
+                <input type="text" name="doenca_${doencaCounter}" class="form-control doenca-input" list="doencas_list" placeholder="Digite o nome da doença...">
+                <div class="btn-group-actions">
+                  <button type="button" class="btn btn-outline-primary btn-sm create-doenca-btn" title="Criar nova doença">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm refresh-doencas-btn" title="Atualizar lista">
+                    <i class="fas fa-sync-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="suggestions-list" id="doenca-suggestions-${doencaCounter}"></div>
+            </div>
+          </div>
+        `;
+        
+        // Adiciona ao DOM e incrementa contador
+        container.appendChild(newItem);
+        
+        // Configura sugestões para o novo campo
+        const newInput = newItem.querySelector('.doenca-input');
+        if (newInput) {
+          setupSuggestions(newInput, 'doencas_list', `doenca-suggestions-${doencaCounter}`);
+        }
+        
+        doencaCounter++;
+      }
+
+      /**
+       * Adiciona um novo campo de alergia ao formulário
+       * Estrutura idêntica à doença (apenas nome)
+       */
+      /**
+       * Adiciona um novo campo de alergia ao formulário
+       * Estrutura idêntica à doença (apenas nome)
+       */
+      function addAlergia() {
+        // Container específico para alergias
+        const container = document.getElementById('alergias-container');
+        
+        // Cria novo elemento
+        const newItem = document.createElement('div');
+        newItem.className = 'simple-item';
+        newItem.setAttribute('data-item', 'alergia');
+        
+        // HTML para alergia
+        newItem.innerHTML = `
+          <button type="button" class="item-remove" onclick="removeItem(this)">
+            <i class="fas fa-times"></i>
+          </button>
+          <div>
+            <label class="form-label">
+              <i class="fas fa-allergies"></i> Alergia
+            </label>
+            <div class="suggestions-container">
+              <div class="input-group">
+                <input type="text" name="alergia_${alergiaCounter}" class="form-control alergia-input" list="alergias_list" placeholder="Digite o nome da alergia...">
+                <div class="btn-group-actions">
+                  <button type="button" class="btn btn-outline-primary btn-sm create-alergia-btn" title="Criar nova alergia">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm refresh-alergias-btn" title="Atualizar lista">
+                    <i class="fas fa-sync-alt"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="suggestions-list" id="alergia-suggestions-${alergiaCounter}"></div>
+            </div>
+          </div>
+        `;
+        
+        // Adiciona ao DOM e incrementa contador
+        container.appendChild(newItem);
+        
+        // Configura sugestões para o novo campo
+        const newInput = newItem.querySelector('.alergia-input');
+        if (newInput) {
+          setupSuggestions(newInput, 'alergias_list', `alergia-suggestions-${alergiaCounter}`);
+        }
+        
+        alergiaCounter++;
+      }
+
+      /**
+       * Remove um item específico (medicamento, doença ou alergia)
+       * Funciona para qualquer tipo de item através do botão de remover
+       * @param {HTMLElement} button - O botão de remoção clicado
+       */
+      /**
+       * Remove um item específico (medicamento, doença ou alergia)
+       * Funciona para qualquer tipo de item através do botão de remover
+       * @param {HTMLElement} button - O botão de remoção clicado
+       */
+      function removeItem(button) {
+        // Encontra o item pai usando closest() - funciona para .multi-item e .simple-item
+        const item = button.closest('.multi-item, .simple-item');
+        
+        // Remove completamente o elemento do DOM
+        item.remove();
+      }
+
+      /**
+       * ========================================
+       * VALIDAÇÃO DE FORMULÁRIO ANTES DO ENVIO
+       * ========================================
+       * 
+       * Verifica se todos os itens inseridos existem nos cadastros do sistema
+       * Impede o envio se houver medicamentos, doenças ou alergias não cadastradas
+       */
+      /**
+       * ========================================
+       * VALIDAÇÃO DE FORMULÁRIO ANTES DO ENVIO
+       * ========================================
+       * 
+       * Verifica se todos os itens inseridos existem nos cadastros do sistema
+       * Impede o envio se houver medicamentos, doenças ou alergias não cadastradas
+       */
+      document.getElementById('historico-form').addEventListener('submit', function(e) {
+        // Seleciona todos os campos de entrada de dados
+        const medicamentos = document.querySelectorAll('.medicamento-input');
+        const doencas = document.querySelectorAll('.doenca-input');
+        const alergias = document.querySelectorAll('.alergia-input');
+
+        /**
+         * VALIDAÇÃO DE MEDICAMENTOS
+         * Compara os valores inseridos com a lista de medicamentos cadastrados
+         */
+        const medicamentosList = Array.from(document.querySelectorAll('#medicamentos_list option')).map(option => option.value.toLowerCase());
+        
+        // Verifica cada medicamento inserido
+        for (let medicamento of medicamentos) {
+          if (medicamento.value.trim() && !medicamentosList.includes(medicamento.value.toLowerCase())) {
+            e.preventDefault(); // Impede o envio do formulário
+            alert(`O medicamento "${medicamento.value}" não está cadastrado no sistema. Por favor, cadastre-o primeiro ou escolha um medicamento da lista.`);
+            medicamento.focus(); // Foca no campo com erro
+            return;
+          }
+        }
+
+        /**
+         * VALIDAÇÃO DE DOENÇAS PRÉVIAS
+         * Mesmo processo para doenças
+         */
+        const doencasList = Array.from(document.querySelectorAll('#doencas_list option')).map(option => option.value.toLowerCase());
+        
+        for (let doenca of doencas) {
+          if (doenca.value.trim() && !doencasList.includes(doenca.value.toLowerCase())) {
+            e.preventDefault();
+            alert(`A doença "${doenca.value}" não está cadastrada no sistema. Por favor, cadastre-a primeiro ou escolha uma doença da lista.`);
+            doenca.focus();
+            return;
+          }
+        }
+
+        /**
+         * VALIDAÇÃO DE ALERGIAS
+         * Verifica se todas as alergias inseridas estão cadastradas
+         */
+        const alergiasList = Array.from(document.querySelectorAll('#alergias_list option')).map(option => option.value.toLowerCase());
+        
+        for (let alergia of alergias) {
+          if (alergia.value.trim() && !alergiasList.includes(alergia.value.toLowerCase())) {
+            e.preventDefault();
+            alert(`A alergia "${alergia.value}" não está cadastrada no sistema. Por favor, cadastre-a primeiro ou escolha uma alergia da lista.`);
+            alergia.focus();
+            return;
+          }
+        }
+      });
+
+      /**
+       * ========================================
+       * CONFIGURAÇÃO DE AUTOCOMPLETE
+       * ========================================
+       * 
+       * Configura os campos principais para usar autocomplete
+       * com os dados dos datalists disponíveis
+       */
+      /**
+       * ========================================
+       * SISTEMA DE SUGESTÕES E AUTOCOMPLETE
+       * ========================================
+       */
+
+      // Sistema global de sugestões
+      let currentSuggestionIndex = -1;
+      let currentSuggestionsContainer = null;
+
+      /**
+       * Configura sistema de sugestões para um campo específico
+       * @param {HTMLElement} input - Campo de entrada
+       * @param {string} listId - ID da datalist correspondente
+       * @param {string} suggestionsId - ID do container de sugestões
+       */
+      function setupSuggestions(input, listId, suggestionsId) {
+        const datalist = document.getElementById(listId);
+        const suggestionsContainer = document.getElementById(suggestionsId);
+        
+        if (!input || !datalist || !suggestionsContainer) return;
+
+        // Remove datalist padrão para usar sistema customizado
+        input.removeAttribute('list');
+        
+        // Evento de input para mostrar sugestões
+        input.addEventListener('input', function() {
+          const value = this.value.toLowerCase().trim();
+          
+          if (value === '') {
+            hideSuggestions(suggestionsContainer);
+            return;
+          }
+
+          // Filtra opções do datalist
+          const options = Array.from(datalist.options);
+          const filtered = options.filter(option => 
+            option.value.toLowerCase().includes(value)
+          ).slice(0, 8); // Máximo 8 sugestões
+
+          if (filtered.length > 0) {
+            showSuggestions(input, suggestionsContainer, filtered, value);
+          } else {
+            // Mostra sugestão de criar novo quando não há resultados
+            showCreateSuggestion(input, suggestionsContainer, value, listId);
+          }
+        });
+
+        // Evento de blur para esconder sugestões (com delay)
+        input.addEventListener('blur', function() {
+          setTimeout(() => {
+            hideSuggestions(suggestionsContainer);
+          }, 150);
+        });
+
+        // Navegação por teclado
+        input.addEventListener('keydown', function(e) {
+          const suggestions = suggestionsContainer.querySelectorAll('.suggestion-item');
+          
+          if (suggestions.length === 0) return;
+
+          switch(e.key) {
+            case 'ArrowDown':
+              e.preventDefault();
+              currentSuggestionIndex = Math.min(currentSuggestionIndex + 1, suggestions.length - 1);
+              highlightSuggestion(suggestions);
+              break;
+              
+            case 'ArrowUp':
+              e.preventDefault();
+              currentSuggestionIndex = Math.max(currentSuggestionIndex - 1, -1);
+              highlightSuggestion(suggestions);
+              break;
+              
+            case 'Enter':
+              e.preventDefault();
+              if (currentSuggestionIndex >= 0) {
+                const selectedSuggestion = suggestions[currentSuggestionIndex];
+                // Para sugestões de criação, não seleciona o texto, apenas clica
+                if (selectedSuggestion.classList.contains('create-suggestion')) {
+                  selectedSuggestion.click();
+                } else {
+                  selectSuggestion(input, selectedSuggestion.textContent, suggestionsContainer);
+                }
+              }
+              break;
+              
+            case 'Escape':
+              hideSuggestions(suggestionsContainer);
+              break;
+          }
+        });
+      }
+
+      /**
+       * Mostra sugestões filtradas
+       */
+      function showSuggestions(input, container, options, searchTerm) {
+        container.innerHTML = '';
+        currentSuggestionIndex = -1;
+        currentSuggestionsContainer = container;
+
+        options.forEach(option => {
+          const item = document.createElement('div');
+          item.className = 'suggestion-item';
+          
+          // Destaca o termo pesquisado
+          const value = option.value;
+          const regex = new RegExp(`(${searchTerm})`, 'gi');
+          const highlighted = value.replace(regex, '<strong>$1</strong>');
+          item.innerHTML = highlighted;
+          
+          // Clique para selecionar
+          item.addEventListener('mousedown', function(e) {
+            e.preventDefault(); // Impede blur do input
+            selectSuggestion(input, value, container);
+          });
+
+          container.appendChild(item);
+        });
+
+        container.style.display = 'block';
+      }
+
+      /**
+       * Mostra sugestão de criar novo quando não há resultados
+       */
+      function showCreateSuggestion(input, container, searchTerm, listId) {
+        container.innerHTML = '';
+        currentSuggestionIndex = -1;
+        currentSuggestionsContainer = container;
+
+        // Determina o tipo de cadastro baseado no listId
+        let createUrl = '';
+        let createText = '';
+        let icon = '';
+
+        switch(listId) {
+          case 'tipos_consulta_list':
+            createUrl = '/cadastros/tipo-consulta/novo/';
+            createText = 'Criar novo tipo de consulta';
+            icon = 'fas fa-stethoscope';
+            break;
+          case 'diagnosticos_list':
+            createUrl = '/cadastros/diagnostico/novo/';
+            createText = 'Criar novo diagnóstico';
+            icon = 'fas fa-notes-medical';
+            break;
+          case 'medicamentos_list':
+            createUrl = '/cadastros/medicamento/novo/';
+            createText = 'Criar novo medicamento';
+            icon = 'fas fa-pills';
+            break;
+          case 'doencas_list':
+            createUrl = '/cadastros/doencas/nova/';
+            createText = 'Criar nova doença';
+            icon = 'fas fa-virus';
+            break;
+          case 'alergias_list':
+            createUrl = '/cadastros/alergias/nova/';
+            createText = 'Criar nova alergia';
+            icon = 'fas fa-allergies';
+            break;
+          default:
+            return; // Se não reconhecer o tipo, não mostra sugestão
+        }
+
+        const item = document.createElement('div');
+        item.className = 'suggestion-item create-suggestion';
+        item.innerHTML = `
+          <i class="${icon}"></i> 
+          ${createText}: "<strong>${searchTerm}</strong>"
+        `;
+        
+        // Clique para abrir página de criação
+        item.addEventListener('mousedown', function(e) {
+          e.preventDefault();
+          // Abre em nova aba com o nome pré-preenchido
+          const urlWithName = `${createUrl}?nome=${encodeURIComponent(searchTerm)}`;
+          window.open(urlWithName, '_blank');
+          hideSuggestions(container);
+        });
+
+        container.appendChild(item);
+        container.style.display = 'block';
+      }
+
+      /**
+       * Esconde sugestões
+       */
+      function hideSuggestions(container) {
+        container.style.display = 'none';
+        currentSuggestionIndex = -1;
+        currentSuggestionsContainer = null;
+      }
+
+      /**
+       * Destaca sugestão selecionada
+       */
+      function highlightSuggestion(suggestions) {
+        suggestions.forEach((item, index) => {
+          item.classList.toggle('highlighted', index === currentSuggestionIndex);
+        });
+      }
+
+      /**
+       * Seleciona uma sugestão
+       */
+      function selectSuggestion(input, value, container) {
+        input.value = value;
+        hideSuggestions(container);
+        input.focus();
+        
+        // Trigger change event
+        const event = new Event('change', { bubbles: true });
+        input.dispatchEvent(event);
+      }
+
+      /**
+       * Atualiza uma datalist específica via AJAX
+       * @param {string} type - Tipo de cadastro (medicamento, doenca, etc.)
+       * @param {string} listId - ID da datalist
+       */
+      function refreshDatalist(type, listId) {
+        const button = event.target;
+        const originalHtml = button.innerHTML;
+        
+        // Mostra loading
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+
+        // Simula refresh (recarrega página por simplicidade)
+        setTimeout(() => {
+          location.reload();
+        }, 500);
+      }
+
+      /**
+       * ========================================
+       * CONFIGURAÇÃO DE AUTOCOMPLETE
+       * ========================================
+       */
+      document.addEventListener('DOMContentLoaded', function() {
+        // Configura data da consulta se necessário
+        // setupDataConsulta(); // Função removida pois não existe
+        
+        // Configura sugestões para campos principais
+        const tipoConsultaInput = document.getElementById('{{ form.tipo_consulta.id_for_label }}');
+        if (tipoConsultaInput) {
+          setupSuggestions(tipoConsultaInput, 'tipos_consulta_list', 'suggestions-tipo_consulta');
+        }
+
+        const diagnosticoInput = document.getElementById('{{ form.diagnostico.id_for_label }}');
+        if (diagnosticoInput) {
+          setupSuggestions(diagnosticoInput, 'diagnosticos_list', 'suggestions-diagnostico');
+        }
+
+        // Configura sugestões para campos dinâmicos existentes
+        document.querySelectorAll('.medicamento-input').forEach(input => {
+          const container = input.closest('.suggestions-container');
+          if (container) {
+            const suggestionsList = container.querySelector('.suggestions-list');
+            if (suggestionsList) {
+              setupSuggestions(input, 'medicamentos_list', suggestionsList.id);
+            }
+          }
+        });
+
+        document.querySelectorAll('.doenca-input').forEach(input => {
+          const container = input.closest('.suggestions-container');
+          if (container) {
+            const suggestionsList = container.querySelector('.suggestions-list');
+            if (suggestionsList) {
+              setupSuggestions(input, 'doencas_list', suggestionsList.id);
+            }
+          }
+        });
+
+        document.querySelectorAll('.alergia-input').forEach(input => {
+          const container = input.closest('.suggestions-container');
+          if (container) {
+            const suggestionsList = container.querySelector('.suggestions-list');
+            if (suggestionsList) {
+              setupSuggestions(input, 'alergias_list', suggestionsList.id);
+            }
+          }
+        });
+
+        // Event handlers para botões de criar e atualizar
+        // Medicamentos
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('.create-medicamento-btn')) {
+            e.preventDefault();
+            // Implementar redirecionamento para criar medicamento
+            window.open('/cadastros/medicamento/novo/', '_blank');
+          }
+          
+          if (e.target.closest('.refresh-medicamentos-btn')) {
+            e.preventDefault();
+            // Atualizar lista de medicamentos
+            location.reload();
+          }
+
+          // Doenças
+          if (e.target.closest('.create-doenca-btn')) {
+            e.preventDefault();
+            window.open('/cadastros/doencas/nova/', '_blank');
+          }
+          
+          if (e.target.closest('.refresh-doencas-btn')) {
+            e.preventDefault();
+            location.reload();
+          }
+
+          // Alergias
+          if (e.target.closest('.create-alergia-btn')) {
+            e.preventDefault();
+            window.open('/cadastros/alergias/nova/', '_blank');
+          }
+          
+          if (e.target.closest('.refresh-alergias-btn')) {
+            e.preventDefault();
+            location.reload();
+          }
+
+          // Tipos de consulta
+          if (e.target.closest('.create-tipo-consulta-btn')) {
+            e.preventDefault();
+            window.open('/cadastros/tipo-consulta/novo/', '_blank');
+          }
+          
+          if (e.target.closest('.refresh-tipos-consulta-btn')) {
+            e.preventDefault();
+            location.reload();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

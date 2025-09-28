@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alergias - Sistema de Clínica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+          rel="stylesheet" />
+    <style>
+      .header-section {
+        background: linear-gradient(135deg, #ffc107 0%, #f57c00 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+      }
+
+      .nav-breadcrumb {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 0.375rem;
+        margin-bottom: 2rem;
+      }
+
+      .action-btn {
+        margin: 0 2px;
+      }
+
+      .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+      }
+
+      .gravidade-badge {
+        font-size: 0.75rem;
+      }
+
+      .tipo-badge {
+        font-size: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header-section">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h1 class="mb-0">
+              <i class="fas fa-exclamation-triangle me-2"></i>Alergias
+            </h1>
+            <p class="mb-0 mt-2">Gerencie a lista de alergias conhecidas</p>
+          </div>
+          <div class="col-md-4 text-end">
+            <a href="{% url 'index_cadastros' %}" class="btn btn-outline-light">
+              <i class="fas fa-arrow-left me-2"></i>Voltar
+            </a>
+            <a href="{% url 'logout' %}" class="btn btn-outline-light ms-2">
+              <i class="fas fa-sign-out-alt me-2"></i>Sair
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <!-- Navegação/Breadcrumb -->
+      <div class="nav-breadcrumb">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+              <a href="{% url 'menu' %}">Menu</a>
+            </li>
+            <li class="breadcrumb-item">
+              <a href="{% url 'index_cadastros' %}">Cadastros</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">Alergias</li>
+          </ol>
+        </nav>
+      </div>
+      <!-- Alertas -->
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+               role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+      <!-- Ações principais -->
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <a href="{% url 'criar_alergia' %}" class="btn btn-warning">
+            <i class="fas fa-plus me-2"></i>Nova Alergia
+          </a>
+        </div>
+        <div class="col-md-6">
+          <form method="GET" class="d-flex">
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   placeholder="Buscar alergia..."
+                   value="{{ q }}"
+                   autocomplete="off" />
+            <button type="submit" class="btn btn-outline-secondary ms-2">
+              <i class="fas fa-search"></i>
+            </button>
+            {% if q %}
+              <a href="{% url 'listar_alergias' %}"
+                 class="btn btn-outline-danger ms-2">
+                <i class="fas fa-times"></i>
+              </a>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+      {% if alergias %}
+        <!-- Estatísticas -->
+        <div class="row mb-4">
+          <div class="col-12">
+            <div class="alert alert-warning">
+              <i class="fas fa-info-circle me-2"></i>
+              {% if q %}
+                Encontradas
+                <strong>{{ alergias|length }}</strong> alergia{{ alergias|length|pluralize }} para "{{ q }}"
+              {% else %}
+                Total de
+                <strong>{{ alergias|length }}</strong> alergia{{ alergias|length|pluralize }} cadastrada{{ alergias|length|pluralize }}
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <!-- Lista de alergias -->
+        <div class="card">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-warning">
+                  <tr>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Gravidade</th>
+                    <th>Observações</th>
+                    <th class="text-center">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for alergia in alergias %}
+                    <tr>
+                      <td>
+                        <strong>{{ alergia.nome }}</strong>
+                      </td>
+                      <td>
+                        {% if alergia.tipo %}
+                          <span class="badge bg-info tipo-badge">{{ alergia.get_tipo_display }}</span>
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if alergia.gravidade %}
+                          {% if alergia.gravidade == 'leve' %}
+                            <span class="badge bg-success gravidade-badge">{{ alergia.get_gravidade_display }}</span>
+                          {% elif alergia.gravidade == 'moderada' %}
+                            <span class="badge bg-warning gravidade-badge">{{ alergia.get_gravidade_display }}</span>
+                          {% elif alergia.gravidade == 'severa' %}
+                            <span class="badge bg-danger gravidade-badge">{{ alergia.get_gravidade_display }}</span>
+                          {% else %}
+                            <span class="badge bg-dark gravidade-badge">{{ alergia.get_gravidade_display }}</span>
+                          {% endif %}
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if alergia.observacoes %}
+                          {{ alergia.observacoes|truncatechars:60 }}
+                        {% else %}
+                          <span class="text-muted">-</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-center">
+                        <a href="{% url 'editar_alergia' alergia.pk %}"
+                           class="btn btn-sm btn-outline-warning action-btn"
+                           title="Editar">
+                          <i class="fas fa-edit"></i>
+                        </a>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger action-btn"
+                                title="Excluir"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteModal"
+                                onclick="setDeleteAction('{% url 'deletar_alergia' alergia.id %}', '{{ alergia.nome }}')">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <!-- Estado vazio -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-body text-center py-5">
+                <i class="fas fa-exclamation-triangle fa-4x text-muted mb-3"></i>
+                {% if q %}
+                  <h4>Nenhuma alergia encontrada</h4>
+                  <p class="text-muted">Não foi possível encontrar alergias com o termo "{{ q }}".</p>
+                  <a href="{% url 'listar_alergias' %}" class="btn btn-warning">
+                    <i class="fas fa-list me-2"></i>Ver todas as alergias
+                  </a>
+                {% else %}
+                  <h4>Nenhuma alergia cadastrada</h4>
+                  <p class="text-muted">Comece cadastrando a primeira alergia do sistema.</p>
+                  <a href="{% url 'criar_alergia' %}" class="btn btn-warning">
+                    <i class="fas fa-plus me-2"></i>Cadastrar Primeira Alergia
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+    <!-- Modal de confirmação de exclusão -->
+    <div class="modal fade"
+         id="deleteModal"
+         tabindex="-1"
+         aria-labelledby="deleteModalLabel"
+         aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteModalLabel">
+              <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+              Confirmar Exclusão
+            </h5>
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>
+              Tem certeza de que deseja excluir a alergia <strong id="itemName"></strong>?
+            </p>
+            <div class="alert alert-warning">
+              <i class="fas fa-info-circle me-2"></i>
+              <strong>Atenção:</strong> Esta ação não pode ser desfeita.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times me-2"></i>Cancelar
+            </button>
+            <form id="deleteForm" method="post" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash me-2"></i>Excluir
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function setDeleteAction(url, itemName) {
+        document.getElementById('deleteForm').action = url;
+        document.getElementById('itemName').textContent = itemName;
+      }
+    </script>
+  </body>
+</html>
